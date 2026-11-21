@@ -241,14 +241,14 @@ jobs:
           docker login ${{ vars.OCI_REGISTRY }} --username "${OCI_REGISTRY_USERNAME}" --password "${{ secrets.OCI_REGISTRY_PASSWORD }}"
 
       - name: Package KCL
-        if: ${{ matrix.image.name != 'skip' }}
+        if: ${{ matrix.kcl.name != 'skip' }}
         id: build
         run: |
           echo "Building KCL package ${{ matrix.kcl.name }} at ${{ matrix.kcl.path }} with tag ${{ needs.changed.outputs.tag }}"
           ./pipeline/build/scripts/kcl/kcl_package.sh --path ${{ matrix.kcl.path }} --tag "${{ needs.changed.outputs.tag }}"
 
-      - name: Push image
-        if: ${{ matrix.image.name != 'skip' }}
+      - name: Push KCL package
+        if: ${{ matrix.kcl.name != 'skip' }}
         run: ./pipeline/build/scripts/kcl/kcl_push.sh --path ${{ matrix.kcl.path }} --registry ${{ vars.OCI_REGISTRY }} --repository products
 
   update-versions:
