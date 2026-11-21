@@ -33,7 +33,7 @@ infrastructure:
   k8up:
     version: 1.2.0
   keycloak:
-    version: 3.1.2
+    version: 3.2.0
   kyverno:
     version: 0.2.0
   longhorn:

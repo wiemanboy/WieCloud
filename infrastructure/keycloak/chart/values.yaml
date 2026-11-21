@@ -40,4 +40,4 @@ images:
     image:
       registry: docker.io
       repository: keycloak/keycloak
-      version: 26.6.2
+      version: 26.8.2
