@@ -14,6 +14,7 @@ spec:
       valuesObject:
         network: {{ toYaml $.Values.network | nindent 10 }}
         backups: {{ toYaml $.Values.backups | nindent 10 }}
+        kcl: {{ toYaml $.Values.kcl | nindent 10 }}
 
   destination:
     namespace: crossplane

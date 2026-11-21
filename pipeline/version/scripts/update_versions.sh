@@ -2,8 +2,13 @@ set -e
 
 # Charts in json format [{path: str, name: str, project: str}]
 charts=""
+
 # Images in json format [{path: str, name: str}]
 images=""
+
+# KCL packages in json format [{path: str, name: str}]
+kcl=""
+
 tag=""
 
 while [[ $# -gt 0 ]]; do
@@ -14,6 +19,10 @@ while [[ $# -gt 0 ]]; do
       ;;
     --images)
       images="$2"
+      shift 2
+      ;;
+    --kcl)
+      kcl="$2"
       shift 2
       ;;
     --tag)
@@ -52,3 +61,15 @@ while read -r image; do
     --tag "$tag" \
     < /dev/null
 done < <(jq -c '.[]' <<< "$images")
+
+while read -r src; do
+  src_path=$(jq -r '.path' <<< "$src")
+  package_name=$(jq -r '.name' <<< "$src")
+
+  echo "$chart_path"
+  bash ./pipeline/version/scripts/update_kcl_version.sh \
+    --path "$src_path" \
+    --name "$package_name" \
+    --tag "$tag" \
+    < /dev/null
+done < <(jq -c '.[]' <<< "$kcl")

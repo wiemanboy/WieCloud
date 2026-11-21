@@ -191,6 +191,50 @@ argo-cd:
               }
             }
 
+      resource.customizations.actions.wieman.cloud_App: &pause |
+        discovery.lua: |
+          local actions = {}
+
+          local paused = false
+
+          if obj.metadata.annotations ~= nil and obj.metadata.annotations["crossplane.io/paused"] == "true" then
+            paused = true
+          end
+
+          if paused then
+            actions["resume"] = {
+              ["iconClass"] = "fa fa-fw fa-play",
+              ["displayName"] = "Resume"
+            }
+          else
+            actions["pause"] = {
+              ["iconClass"] = "fa fa-fw fa-pause",
+              ["displayName"] = "Pause"
+            }
+          end
+
+          return actions
+
+        definitions:
+        - name: pause
+          action.lua: |
+            if obj.metadata.annotations == nil then
+              obj.metadata.annotations = {}
+            end
+            obj.metadata.annotations["crossplane.io/paused"] = "true"
+            return obj
+
+        - name: resume
+          action.lua: |
+            if obj.metadata.annotations["crossplane.io/paused"] ~= nil and obj.metadata.annotations["crossplane.io/paused"] then
+                obj.metadata.annotations["crossplane.io/paused"] = "false"
+            end
+            return obj
+
+      resource.customizations.actions.wieman.cloud_Backup: *pause
+      resource.customizations.actions.wieman.cloud_CNPG: *pause
+      resource.customizations.actions.wieman.cloud_S3: *pause
+
     rbac:
       policy.csv: |
         g, /infra/argocd/admin, role:admin

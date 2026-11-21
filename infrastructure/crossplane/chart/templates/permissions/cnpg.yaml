@@ -8,10 +8,15 @@ rules:
   - apiGroups:
       - postgresql.cnpg.io
     resources:
-      - clusters
       - scheduledbackups
       - scheduledbackups/status
     verbs: [ get, list, watch, create, patch, update, delete ]
+
+  - apiGroups:
+      - postgresql.cnpg.io
+    resources:
+      - clusters
+    verbs: [ get, list, watch, create, patch, update ]
 
   - apiGroups:
       - barmancloud.cnpg.io

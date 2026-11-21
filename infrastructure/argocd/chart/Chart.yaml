@@ -1,7 +1,7 @@
 apiVersion: v2
 name: argocd
 type: application
-version: 1.0.0
+version: 1.1.0
 dependencies:
 - name: argo-cd
   version: 10.18.2

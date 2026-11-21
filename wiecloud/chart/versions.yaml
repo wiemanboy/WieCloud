@@ -13,7 +13,7 @@ applications:
     version: 0.0.6
 infrastructure:
   argocd:
-    version: 1.0.0
+    version: 1.1.0
   certmanager:
     version: 0.3.0
   cilium:
@@ -21,7 +21,7 @@ infrastructure:
   cnpg:
     version: 0.3.0
   crossplane:
-    version: 0.3.3
+    version: 0.4.0
   dragonflydb:
     version: 0.1.0
   envoygateway:
@@ -66,4 +66,10 @@ images:
     image:
       registry: harbor.wieman.cloud
       repository: products/wiecloudactions
-      version: 0.1.1
+      version: 0.2.0
+kcl:
+  wiecloud_crossplane:
+    package:
+      registry: harbor.wieman.cloud
+      repository: products/wiecloud_crossplane
+      version: 0.0.0

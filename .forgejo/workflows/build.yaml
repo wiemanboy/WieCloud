@@ -19,6 +19,7 @@ jobs:
     outputs:
       charts: ${{ steps.charts.outputs.charts }}
       images: ${{ steps.images.outputs.images }}
+      kcl: ${{ steps.kcl.outputs.kcl }}
       tag: ${{ steps.tag.outputs.tag }}
     steps:
       - name: Checkout code
@@ -69,6 +70,31 @@ jobs:
           echo "Changed images:"
           echo $images | jq
           echo "images=$images" >> "$FORGEJO_OUTPUT"
+
+      - name: Get changed KCL packages
+        id: kcl
+        run: |
+          git fetch origin "${{ forgejo.base_ref }}"
+          echo
+
+          echo "Getting diff..."
+          diff=$(git diff origin/${{ forgejo.base_ref }} --name-only | grep -E '^(infrastructure|applications|products)/.*/kcl/') || exit 0
+
+          echo "Extracting edited KCL packages from diff..."
+          edited_kcl=$(printf '%s\n' "$diff"| sed 's|\(.*\/kcl\)/.*|\1|' | sort -u)
+
+          echo "Converting edited KCL packages to json..."
+          kcl=$(
+            while IFS= read -r path; do
+              [ -z "$path" ] && continue
+              name=$(yq -otoml -p toml ".package.name" "$path/kcl.mod")
+              jq -n -c --arg path "$path" --arg name "$name" '{path: $path, name: $name}'
+            done <<< "$edited_kcl" | jq -s -c '.'
+          )
+
+          echo "Changed KCL packages:"
+          echo $kcl | jq
+          echo "kcl=$kcl" >> "$FORGEJO_OUTPUT"
 
       - name: Generate tag
         id: tag
@@ -182,9 +208,52 @@ jobs:
         if: ${{ matrix.image.name != 'skip' }}
         run: ./pipeline/build/scripts/image/image_push.sh --image ${{ steps.build.outputs.build_image }} --registry ${{ vars.OCI_REGISTRY }} --repository products
 
+  publish-kcl:
+    name: Publish kcl package; ${{ matrix.kcl.name }}
+    needs: [ changed ]
+    runs-on: wiecloud
+    strategy:
+      fail-fast: false
+      matrix:
+        kcl: ${{ fromJSON(needs.changed.outputs.kcl || '[{"name":"skip"}]') }}
+
+    steps:
+      - name: Checkout code
+        if: ${{ matrix.kcl.name != 'skip' }}
+        uses: actions/checkout@v7
+
+      - name: Check for version change
+        if: ${{ matrix.kcl.name != 'skip' }}
+        run: |
+          git fetch origin "${{ forgejo.base_ref }}"
+          echo
+
+          # Make sure no production KCL package are overwritten
+          echo "Checking for version change"
+          git diff origin/${{ forgejo.base_ref }} -- ${{ matrix.kcl.path }}/kcl.mod | grep +version || (echo "Version not updated, exiting" && exit 1)
+
+      - name: Login to registry
+        if: ${{ matrix.kcl.name != 'skip' }}
+        env:
+          OCI_REGISTRY_USERNAME: ${{ secrets.OCI_REGISTRY_USERNAME }}
+        run: |
+          echo "Login in to ${{ vars.OCI_REGISTRY }}"
+          docker login ${{ vars.OCI_REGISTRY }} --username "${OCI_REGISTRY_USERNAME}" --password "${{ secrets.OCI_REGISTRY_PASSWORD }}"
+
+      - name: Package KCL
+        if: ${{ matrix.image.name != 'skip' }}
+        id: build
+        run: |
+          echo "Building KCL package ${{ matrix.kcl.name }} at ${{ matrix.kcl.path }} with tag ${{ needs.changed.outputs.tag }}"
+          ./pipeline/build/scripts/kcl/kcl_package.sh --path ${{ matrix.kcl.path }} --tag "${{ needs.changed.outputs.tag }}"
+
+      - name: Push image
+        if: ${{ matrix.image.name != 'skip' }}
+        run: ./pipeline/build/scripts/kcl/kcl_push.sh --path ${{ matrix.kcl.path }} --registry ${{ vars.OCI_REGISTRY }} --repository products
+
   update-versions:
     name: Update versions
-    needs: [ changed, publish-helm-chart, publish-image ]
+    needs: [ changed, publish-helm-chart, publish-image, publish-kcl ]
     runs-on: wiecloud
     steps:
       - name: Checkout code
@@ -201,7 +270,7 @@ jobs:
           git fetch origin "${{ forgejo.base_ref }}"
           echo
 
-          ./pipeline/version/scripts/update_versions.sh --charts '${{ needs.changed.outputs.charts }}' --images '${{ needs.changed.outputs.images }}' --tag "${{ needs.changed.outputs.tag }}"
+          ./pipeline/version/scripts/update_versions.sh --charts '${{ needs.changed.outputs.charts }}' --images '${{ needs.changed.outputs.images }}' --kcl '${{ needs.changed.outputs.kcl }}' --tag "${{ needs.changed.outputs.tag }}"
 
       - name: Update renovate config
         run: ./pipeline/update/renovate.sh

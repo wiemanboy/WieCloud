@@ -26,6 +26,6 @@ spec:
         apiVersion: krm.kcl.dev/v1alpha1
         kind: KCLInput
         spec:
-          source: |
-            {{- .Files.Get "src/resources/app/main.k" | nindent 12 }}
-            items = compose(option("params"))
+          {{- with (((.Values.kcl | default dict).wiecloud_crossplane | default dict).package) }}
+          source: oci://{{ .registry }}/{{ .repository }}?tag={{ .version }}
+          {{- end }}
