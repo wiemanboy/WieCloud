@@ -81,7 +81,7 @@ backups:
       keepDaily: 14
 
 targetRepository:
-  url: https://github.com/wiemanboy/WieCloud.git
+  url: https://forgejo.wieman.cloud/wiemanboy/WieCloud.git
   branch: master
 
 applications:

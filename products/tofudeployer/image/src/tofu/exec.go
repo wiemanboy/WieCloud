@@ -1,13 +1,16 @@
 package tofu
 
 import (
+	"bytes"
 	"fmt"
+	"io"
+	"os"
 	"os/exec"
 )
 
 func Init() ([]byte, error) {
 	printHeader("Init")
-	return run("tofu", "init")
+	return run("tofu", "init", "-upgrade")
 }
 
 func Plan() ([]byte, error) {
@@ -27,7 +30,12 @@ func printHeader(header string) {
 
 func run(command string, args ...string) ([]byte, error) {
 	cmd := exec.Command(command, args...)
-	output, err := cmd.CombinedOutput()
-	fmt.Println(string(output))
-	return output, err
+
+	var buf bytes.Buffer
+	w := io.MultiWriter(os.Stdout, &buf)
+	cmd.Stdout = w
+	cmd.Stderr = w
+
+	err := cmd.Run()
+	return buf.Bytes(), err
 }
