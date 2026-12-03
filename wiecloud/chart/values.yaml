@@ -85,6 +85,46 @@ targetRepository:
   branch: master
 
 applications:
+  arrstack:
+    deploy: true
+    restores:
+      - name: jellyfin-restore
+        enabled: false
+        fromBackup: local
+        snapshot: ""
+        claim:
+          name: config-jellyfin-0
+      - name: prowlarr-restore
+        enabled: false
+        fromBackup: local
+        snapshot: ""
+        claim:
+          name: config-prowlarr-0
+      - name: radarr-restore
+        enabled: false
+        fromBackup: local
+        snapshot: ""
+        claim:
+          name: config-radarr-0
+      - name: sabnzbd-restore
+        enabled: false
+        fromBackup: local
+        snapshot: ""
+        claim:
+          name: config-sabnzbd-0
+      - name: seerr-restore
+        enabled: false
+        fromBackup: local
+        snapshot: ""
+        claim:
+          name: config-seerr-0
+      - name: sonarr-restore
+        enabled: false
+        fromBackup: local
+        snapshot: ""
+        claim:
+          name: config-sonarr-0
+
   forgejo:
     deploy: true
     cnpg:
@@ -228,6 +268,18 @@ infrastructure:
         namespace: longhorn-system
       - name: nextcloud
         namespace: nextcloud
+      - name: jellyfin
+        namespace: arrstack
+      - name: prowlarr
+        namespace: arrstack
+      - name: radarr
+        namespace: arrstack
+      - name: sabnzbd
+        namespace: arrstack
+      - name: seerr
+        namespace: arrstack
+      - name: sonarr
+        namespace: arrstack
     cnpg:
       restore: false
     tofudeployer:

@@ -1,0 +1,64 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: sabnzbd
+spec:
+  selector:
+    matchLabels:
+      app: sabnzbd
+  serviceName: sabnzbd
+  replicas: 1
+  persistentVolumeClaimRetentionPolicy:
+    whenDeleted: Retain
+    whenScaled: Retain
+  template:
+    metadata:
+      labels:
+        app: sabnzbd
+    spec:
+      containers:
+      - name: sabnzbd
+        {{ with .Values.images.sabnzbd.image -}}
+        image: {{ .registry }}/{{ .repository }}:{{ .version }}
+        {{ end -}}
+        ports:
+          - name: sabnzbd
+            containerPort: 8080
+
+        env:
+          - name: PUID
+            value: "1000"
+          - name: PGID
+            value: "1000"
+          - name: TZ
+            value: Etc/UTC
+
+        resources:
+          limits:
+            memory: 2Gi
+          requests:
+            cpu: 2
+            memory: 1Gi
+
+        volumeMounts:
+          - mountPath: /media
+            name: media
+          - mountPath: /config
+            name: config
+
+      volumes:
+        - name: media
+          persistentVolumeClaim:
+            claimName: media
+
+  volumeClaimTemplates:
+  - metadata:
+      name: config
+      annotations:
+        k8up.io/backup: "true"
+    spec:
+      accessModes:
+        - ReadWriteOnce
+      resources:
+        requests:
+          storage: 1Gi

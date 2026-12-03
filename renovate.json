@@ -17,6 +17,45 @@
   "packageRules": [
     {
       "matchFileNames": [
+        "applications/arrstack/**"
+      ],
+      "matchUpdateTypes": [
+        "patch"
+      ],
+      "groupName": "arrstack patch",
+      "group": {
+        "branchTopic": "arrstack/minor"
+      },
+      "bumpVersion": "patch"
+    },
+    {
+      "matchFileNames": [
+        "applications/arrstack/**"
+      ],
+      "matchUpdateTypes": [
+        "minor"
+      ],
+      "groupName": "arrstack minor",
+      "group": {
+        "branchTopic": "arrstack/minor"
+      },
+      "bumpVersion": "minor"
+    },
+    {
+      "matchFileNames": [
+        "applications/arrstack/**"
+      ],
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "groupName": "arrstack major",
+      "group": {
+        "branchTopic": "arrstack/major"
+      },
+      "bumpVersion": "major"
+    },
+    {
+      "matchFileNames": [
         "applications/forgejo/**"
       ],
       "matchUpdateTypes": [

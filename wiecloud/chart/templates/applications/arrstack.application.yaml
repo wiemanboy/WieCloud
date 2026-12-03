@@ -1,0 +1,31 @@
+{{- with .Values.applications.arrstack -}}
+{{- if .deploy -}}
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: arrstack
+  namespace: argocd
+spec:
+  source:
+    chart: arrstack
+    repoURL: {{ $.Values.applications.repository }}
+    targetRevision: {{ .version }}
+    helm:
+      valuesObject:
+        network: {{ toYaml $.Values.network | nindent 10 }}
+        auth: {{ toYaml $.Values.auth | nindent 10 }}
+        restores: {{ toYaml .restores | nindent 10 }}
+
+  destination:
+    namespace: arrstack
+    server: https://kubernetes.default.svc
+  project: applications
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+    - CreateNamespace=true
+    - ServerSideApply=true
+{{- end -}}
+{{- end -}}

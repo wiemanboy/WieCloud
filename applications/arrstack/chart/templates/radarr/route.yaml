@@ -1,0 +1,69 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: radarr
+spec:
+  parentRefs:
+    - name: {{ .Values.network.gateway.name }}
+      sectionName: {{ .Values.network.gateway.listener }}
+      namespace: {{ .Values.network.gateway.namespace }}
+
+  hostnames:
+    - radarr.{{ .Values.network.hostname }}
+
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+
+      timeouts:
+        request: 300s
+
+      backendRefs:
+        - name: radarr
+          namespace: {{ .Release.Namespace }}
+          port: 7878
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+  name: radarr-oidc
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: radarr
+  oidc:
+    provider:
+      issuer: {{ .Values.auth.oidc.endpoint }}
+    clientID: radarr
+    clientSecret:
+      name: radarr-client-secret
+    redirectURL: https://radarr.{{ .Values.network.hostname }}/oauth2/callback
+    logoutPath: /logout
+    cookieNames:
+      accessToken: access-token
+      idToken: id-token
+
+  authorization:
+    defaultAction: Deny
+    rules:
+      - action: Allow
+        principal:
+          jwt:
+            provider: {{ .Values.auth.oidc.provider }}
+            claims:
+              - name: groups
+                valueType: StringArray
+                values: [ /app/arrstack/admin ]
+
+  jwt:
+    providers:
+      - name: {{ .Values.auth.oidc.provider }}
+        issuer: {{ .Values.auth.oidc.endpoint }}
+        remoteJWKS:
+          uri: {{ .Values.auth.oidc.endpoint }}/protocol/openid-connect/certs
+        extractFrom:
+          cookies:
+            - id-token

@@ -1,0 +1,48 @@
+network:
+  hostname: example.com
+  gateway:
+    name: example-gateway
+    listener: web-example
+    namespace: example
+
+auth:
+  oidc:
+    provider: example
+    endpoint: https://example.com
+
+images:
+  jellyfin:
+    image:
+      registry: docker.io
+      repository: jellyfin/jellyfin
+      version: '12.4'
+
+  prowlarr:
+    image:
+      registry: lscr.io
+      repository: linuxserver/prowlarr
+      version: 3.1.0
+
+  radarr:
+    image:
+      registry: lscr.io
+      repository: linuxserver/radarr
+      version: 7.0.3
+
+  sabnzbd:
+    image:
+      registry: lscr.io
+      repository: linuxserver/sabnzbd
+      version: 5.1.3
+
+  seerr:
+    image:
+      registry: docker.io
+      repository: seerr/seerr
+      version: preview-new-oidc # v3.5.2
+
+  sonarr:
+    image:
+      registry: lscr.io
+      repository: linuxserver/sonarr
+      version: 4.0.20

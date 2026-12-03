@@ -94,6 +94,7 @@ module "super_admin_memberships" {
   realm_id = keycloak_realm.wiecloud.id
   groups = [
     module.app_group.child_groups.admin.id,
+    module.app_arrstack_group.child_groups.admin.id,
     module.app_forgejo_group.child_groups.admin.id,
     module.app_nextcloud_group.child_groups.admin.id,
 
@@ -130,11 +131,12 @@ module "super_user_memberships" {
   members = [keycloak_user.jarno_wieman.id]
 }
 
-module "nextcloud_memberships" {
+module "media_user_memberships" {
   source = "./modules/keycloak/groups_memberships"
 
   realm_id = keycloak_realm.wiecloud.id
   groups = [
+    module.app_arrstack_group.child_groups.user.id,
     module.app_nextcloud_group.child_groups.user.id,
   ]
 

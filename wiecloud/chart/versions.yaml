@@ -1,4 +1,6 @@
 applications:
+  arrstack:
+    version: 0.0.0
   forgejo:
     version: 0.2.0
   harbor:

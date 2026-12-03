@@ -11,6 +11,8 @@ resource "keycloak_openid_group_membership_protocol_mapper" "group_membership_ma
   claim_name = "groups"
 }
 
+// Infrastructure
+
 module "argocd_client" {
   source   = "./modules/keycloak/client"
   realm_id = keycloak_realm.wiecloud.id
@@ -26,20 +28,6 @@ module "argocd_client" {
   }
 }
 
-module "forgejo_client" {
-  source   = "./modules/keycloak/client"
-  realm_id = keycloak_realm.wiecloud.id
-
-  name        = "forgejo"
-  namespace   = "forgejo"
-  access_type = "CONFIDENTIAL"
-
-  urls = {
-    root     = "https://forgejo.${var.hostname}"
-    redirect = ["https://forgejo.${var.hostname}/user/oauth2/Keycloak/callback"]
-  }
-}
-
 module "grafana_client" {
   source   = "./modules/keycloak/client"
   realm_id = keycloak_realm.wiecloud.id
@@ -51,20 +39,6 @@ module "grafana_client" {
   urls = {
     root     = "https://grafana.${var.hostname}"
     redirect = ["https://grafana.${var.hostname}/login/generic_oauth"]
-  }
-}
-
-module "harbor_client" {
-  source   = "./modules/keycloak/client"
-  realm_id = keycloak_realm.wiecloud.id
-
-  name        = "harbor"
-  namespace   = "harbor"
-  access_type = "CONFIDENTIAL"
-
-  urls = {
-    root     = "https://harbor.${var.hostname}"
-    redirect = ["https://harbor.${var.hostname}/c/oidc/callback"]
   }
 }
 
@@ -99,6 +73,36 @@ module "longhorn_client" {
   }
 }
 
+// Applications
+
+module "forgejo_client" {
+  source   = "./modules/keycloak/client"
+  realm_id = keycloak_realm.wiecloud.id
+
+  name        = "forgejo"
+  namespace   = "forgejo"
+  access_type = "CONFIDENTIAL"
+
+  urls = {
+    root     = "https://forgejo.${var.hostname}"
+    redirect = ["https://forgejo.${var.hostname}/user/oauth2/Keycloak/callback"]
+  }
+}
+
+module "harbor_client" {
+	  source   = "./modules/keycloak/client"
+	  realm_id = keycloak_realm.wiecloud.id
+
+	  name        = "harbor"
+	  namespace   = "harbor"
+	  access_type = "CONFIDENTIAL"
+
+	  urls = {
+	    root     = "https://harbor.${var.hostname}"
+	    redirect = ["https://harbor.${var.hostname}/c/oidc/callback"]
+	  }
+	}
+
 module "nextcloud_client" {
   source   = "./modules/keycloak/client"
   realm_id = keycloak_realm.wiecloud.id
@@ -114,3 +118,92 @@ module "nextcloud_client" {
   }
 }
 
+// Arrstack
+
+module "jellyfin_client" {
+  source   = "./modules/keycloak/client"
+  realm_id = keycloak_realm.wiecloud.id
+
+  name        = "jellyfin"
+  namespace   = "arrstack"
+  access_type = "CONFIDENTIAL"
+
+  urls = {
+    root     = "https://jellyfin.${var.hostname}"
+    redirect = ["https://jellyfin.${var.hostname}/sso/OIDC/Callback/keycloak"]
+  }
+}
+
+module "prowlarr_client" {
+  source   = "./modules/keycloak/client"
+  realm_id = keycloak_realm.wiecloud.id
+
+  name        = "prowlarr"
+  namespace   = "arrstack"
+  secret_key  = "client-secret"
+  access_type = "CONFIDENTIAL"
+
+  urls = {
+    root     = "https://prowlarr.${var.hostname}"
+    redirect = ["https://prowlarr.${var.hostname}/oauth2/callback"]
+  }
+}
+
+module "radarr_client" {
+  source   = "./modules/keycloak/client"
+  realm_id = keycloak_realm.wiecloud.id
+
+  name        = "radarr"
+  namespace   = "arrstack"
+  secret_key  = "client-secret"
+  access_type = "CONFIDENTIAL"
+
+  urls = {
+    root     = "https://radarr.${var.hostname}"
+    redirect = ["https://radarr.${var.hostname}/oauth2/callback"]
+  }
+}
+
+module "sabnzbd_client" {
+  source   = "./modules/keycloak/client"
+  realm_id = keycloak_realm.wiecloud.id
+
+  name        = "sabnzbd"
+  namespace   = "arrstack"
+  secret_key  = "client-secret"
+  access_type = "CONFIDENTIAL"
+
+  urls = {
+    root     = "https://sabnzbd.${var.hostname}"
+    redirect = ["https://sabnzbd.${var.hostname}/oauth2/callback"]
+  }
+}
+
+module "seerr_client" {
+  source   = "./modules/keycloak/client"
+  realm_id = keycloak_realm.wiecloud.id
+
+  name        = "seerr"
+  namespace   = "arrstack"
+  access_type = "CONFIDENTIAL"
+
+  urls = {
+    root     = "https://seerr.${var.hostname}"
+    redirect = ["https://seerr.${var.hostname}/login"]
+  }
+}
+
+module "sonarr_client" {
+  source   = "./modules/keycloak/client"
+  realm_id = keycloak_realm.wiecloud.id
+
+  name        = "sonarr"
+  namespace   = "arrstack"
+  secret_key  = "client-secret"
+  access_type = "CONFIDENTIAL"
+
+  urls = {
+    root     = "https://sonarr.${var.hostname}"
+    redirect = ["https://sonarr.${var.hostname}/oauth2/callback"]
+  }
+}
