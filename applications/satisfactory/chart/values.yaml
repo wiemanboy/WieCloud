@@ -32,4 +32,4 @@ images:
     image:
       registry: docker.io
       repository: wolveix/satisfactory-server
-      version: v1.9.11
+      version: v1.10.0

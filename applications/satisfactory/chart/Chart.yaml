@@ -1,4 +1,4 @@
 apiVersion: v2
 name: satisfactory
 type: application
-version: 0.0.6
+version: 0.1.0
