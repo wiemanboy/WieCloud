@@ -1,4 +1,4 @@
-FROM golang:1.26.6 AS builder
+FROM golang:1.27.5 AS builder
 WORKDIR /app
 
 COPY Image.yaml ./
@@ -11,7 +11,7 @@ COPY ./src ./src
 RUN ./build.sh
 
 
-FROM alpine:3.18.2
+FROM alpine:3.25.0
 
 COPY --from=builder /app/.build /build
 

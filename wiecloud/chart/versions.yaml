@@ -2,7 +2,7 @@ applications:
   arrstack:
     version: 0.0.0
   forgejo:
-    version: 0.2.0
+    version: 0.3.0
   harbor:
     version: 1.4.2
   minecraft:
@@ -53,7 +53,7 @@ images:
     image:
       registry: harbor.wieman.cloud
       repository: products/forgejorunnercontroller
-      version: 0.0.2
+      version: 0.1.0
   healthchecker:
     image:
       registry: harbor.wieman.cloud
@@ -73,7 +73,7 @@ images:
     image:
       registry: harbor.wieman.cloud
       repository: products/wiecloudactions
-      version: 0.2.0
+      version: 0.3.0
 kcl:
   wiecloud_crossplane:
     package:

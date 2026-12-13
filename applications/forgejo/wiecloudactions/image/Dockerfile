@@ -1,6 +1,6 @@
 FROM kcllang/kcl:v0.13.3 AS kcl
 
-FROM alpine:3.24.4
+FROM alpine:3.25.0
 
 RUN apk update && apk add --no-cache \
     bash \
