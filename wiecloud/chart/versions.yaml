@@ -8,7 +8,7 @@ applications:
   minecraft:
     version: 1.3.0
   nextcloud:
-    version: 1.3.3
+    version: 1.3.4
   renovate:
     version: 1.0.0
   satisfactory:
