@@ -38,3 +38,8 @@ variable "oidc_issuer_url" {
   type        = string
 }
 
+variable "healthchecker_image" {
+  description = "Image to use for the healthchecker"
+  type        = string
+  default     = ""
+}

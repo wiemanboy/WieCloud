@@ -43,7 +43,7 @@ infrastructure:
   metricsserver:
     version: 0.0.2
   nodes:
-    version: 0.3.1
+    version: 0.4.0
   prometheus:
     version: 1.0.0
   seaweedfs:
@@ -54,6 +54,11 @@ images:
       registry: harbor.wieman.cloud
       repository: products/forgejorunnercontroller
       version: 0.0.2
+  healthchecker:
+    image:
+      registry: harbor.wieman.cloud
+      repository: products/healthchecker
+      version: 0.0.0
   rconcli:
     image:
       registry: harbor.wieman.cloud

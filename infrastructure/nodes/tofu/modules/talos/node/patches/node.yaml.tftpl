@@ -1,0 +1,30 @@
+apiVersion: v1alpha1
+kind: HostnameConfig
+hostname: ${name}
+auto: off
+---
+cluster:
+  network:
+    cni:
+      name: "none"
+  proxy:
+    disabled: true
+
+  extraManifests:
+    - "https://raw.githubusercontent.com/alex1989hu/kubelet-serving-cert-approver/main/deploy/standalone-install.yaml"
+    - "https://github.com/kubernetes-sigs/metrics-server/releases/latest/download/components.yaml"
+machine:
+  install:
+    image: ${image}
+  nodeLabels:
+    topology.kubernetes.io/region: ${region}
+    topology.kubernetes.io/zone: ${zone}
+    hardware.wieman.cloud/disk-type: ${disk_type}
+  kubelet:
+    extraMounts:
+      - destination: /var/lib/longhorn
+        type: bind
+        source: /var/lib/longhorn
+        options: [ "rbind", "rshared", "rw" ]
+    extraArgs:
+      rotate-server-certificates: true

@@ -13,22 +13,24 @@ variable "iso" {
   type        = string
 }
 
-variable "disk" {
-  description = "Disk that should be used for storage"
-  type        = string
-  default     = "local-lvm"
-}
-
 variable "spec" {
   description = "Resources assigned to the vm"
   type = object({
     cpu_cores = number
-    disk_size = number
     memory    = number
+    disk = object({
+      name = string
+      type = string
+      size = number
+    })
   })
   default = {
     cpu_cores = 4
-    disk_size = 100
     memory    = 4096
+    disk = {
+      name = "disk-100"
+      type = "nvme"
+      size = 100
+    }
   }
 }

@@ -2,7 +2,6 @@ resource "proxmox_vm_qemu" "vm" {
   name        = var.name
   target_node = var.node
   scsihw      = "virtio-scsi-pci"
-  tags        = var.name
 
   cpu {
     cores = var.spec.cpu_cores
@@ -21,24 +20,29 @@ resource "proxmox_vm_qemu" "vm" {
     scsi {
       scsi0 {
         disk {
-          size    = var.spec.disk_size
-          storage = var.disk
+          size     = var.spec.disk.size
+          storage  = var.spec.disk.name
+          discard  = true
+          iothread = true
         }
       }
     }
   }
 
   network {
-    id      = 0
-    model   = "virtio"
-    bridge  = "vmbr0"
+    id     = 0
+    model  = "virtio"
+    bridge = "vmbr0"
+  }
+
+  automatic_reboot = false
+
+  startup_shutdown {
+    shutdown_timeout = 1200
   }
 
   lifecycle {
-    ignore_changes = [
-      network,
-      startup_shutdown
-    ]
+    ignore_changes = [network, ]
   }
 }
 

@@ -1,5 +1,5 @@
 output "kubeconfig" {
-  value = module.talos_node.kubeconfig
+  value     = module.talos_node.kubeconfig
 }
 
 output "cluster" {

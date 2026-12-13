@@ -1,6 +1,7 @@
 locals {
   cluster                          = "wiecloud"
-  talos_version                    = "v1.13.5"
+  talos_version                    = "v1.13.13"
+  kubernetes_version               = "1.36.8"
   image                            = "factory.talos.dev/installer/${module.talos_image.id}:${module.talos_image.talos_version}"
   dell_pve_000_metal_amd64_iso     = "${proxmox_storage_iso.dell_pve_000_metal_amd64_iso.storage}:iso/${proxmox_storage_iso.dell_pve_000_metal_amd64_iso.filename}"
   gigabyte_pve_000_metal_amd64_iso = "${proxmox_storage_iso.gigabyte_pve_000_metal_amd64_iso.storage}:iso/${proxmox_storage_iso.gigabyte_pve_000_metal_amd64_iso.filename}"
@@ -58,10 +59,12 @@ resource "proxmox_storage_iso" "omen_pve_000_metal_amd64_iso" {
   filename = "metal-amd64.iso"
   url      = "https://factory.talos.dev/image/${module.talos_image.id}/${module.talos_image.talos_version}/metal-amd64.iso"
 }
+
 resource "talos_machine_secrets" "wiecloud_machine_secret" {
   talos_version = local.talos_version
   lifecycle {
-    prevent_destroy = false
+    prevent_destroy = true
+    ignore_changes  = [talos_version]
   }
 }
 
@@ -75,16 +78,23 @@ module "talos_controlplane_000" {
   cluster = local.cluster
   role    = "controlplane"
 
-  machine_secret = talos_machine_secrets.wiecloud_machine_secret
-  talos_version  = local.talos_version
-  iso            = local.dell_pve_000_metal_amd64_iso
-  image          = local.image
-  bootstrap      = true
+  machine_secret     = talos_machine_secrets.wiecloud_machine_secret
+  talos_version      = local.talos_version
+  kubernetes_version = local.kubernetes_version
+  iso                = local.dell_pve_000_metal_amd64_iso
+  image              = local.image
+  bootstrap          = true
+
+  healthchecker_image = var.healthchecker_image
 
   spec = {
     cpu_cores = 4
-    disk_size = 20
     memory    = 16384
+    disk = {
+      name = "local-lvm"
+      type = "ssd"
+      size = 20
+    }
   }
 
   oidc = {
@@ -104,21 +114,27 @@ module "talos_worker_000" {
   cluster  = local.cluster
   role     = "worker"
 
-  machine_secret = talos_machine_secrets.wiecloud_machine_secret
-  talos_version  = local.talos_version
-  iso            = local.dell_pve_000_metal_amd64_iso
-  image          = local.image
+  machine_secret     = talos_machine_secrets.wiecloud_machine_secret
+  talos_version      = local.talos_version
+  kubernetes_version = local.kubernetes_version
+  iso                = local.dell_pve_000_metal_amd64_iso
+  image              = local.image
+
+  healthchecker_image = var.healthchecker_image
 
   spec = {
     cpu_cores = 8
-    disk_size = 980
     memory    = 16384
+    disk = {
+      name = "ssd-1tb-000"
+      type = "ssd"
+      size = 980
+    }
   }
-  disk = "ssd-1tb-000"
 }
 
 module "talos_worker_001" {
-  depends_on = [module.talos_controlplane_000]
+  depends_on = [module.talos_controlplane_000, module.talos_worker_000]
   source     = "./modules/node"
 
   name = "talos-worker-001"
@@ -129,20 +145,27 @@ module "talos_worker_001" {
   cluster  = local.cluster
   role     = "worker"
 
-  machine_secret = talos_machine_secrets.wiecloud_machine_secret
-  talos_version  = local.talos_version
-  iso            = local.gigabyte_pve_000_metal_amd64_iso
-  image          = local.image
+  machine_secret     = talos_machine_secrets.wiecloud_machine_secret
+  talos_version      = local.talos_version
+  kubernetes_version = local.kubernetes_version
+  iso                = local.gigabyte_pve_000_metal_amd64_iso
+  image              = local.image
+
+  healthchecker_image = var.healthchecker_image
 
   spec = {
     cpu_cores = 6
-    disk_size = 1840
     memory    = 32768
+    disk = {
+      name = "local-lvm"
+      type = "ssd"
+      size = 1840
+    }
   }
 }
 
 module "talos_worker_002" {
-  depends_on = [module.talos_controlplane_000]
+  depends_on = [module.talos_controlplane_000, module.talos_worker_001]
   source     = "./modules/node"
 
   name = "talos-worker-002"
@@ -153,21 +176,27 @@ module "talos_worker_002" {
   cluster  = local.cluster
   role     = "worker"
 
-  machine_secret = talos_machine_secrets.wiecloud_machine_secret
-  talos_version  = local.talos_version
-  iso            = local.gigabyte_pve_000_metal_amd64_iso
-  image          = local.image
+  machine_secret     = talos_machine_secrets.wiecloud_machine_secret
+  talos_version      = local.talos_version
+  kubernetes_version = local.kubernetes_version
+  iso                = local.gigabyte_pve_000_metal_amd64_iso
+  image              = local.image
+
+  healthchecker_image = var.healthchecker_image
 
   spec = {
     cpu_cores = 6
-    disk_size = 980
     memory    = 32768
+    disk = {
+      name = "disk-1tb-000"
+      type = "hdd"
+      size = 980
+    }
   }
-  disk = "disk-1tb-000"
 }
 
 module "talos_worker_003" {
-  depends_on = [module.talos_controlplane_000]
+  depends_on = [module.talos_controlplane_000, module.talos_worker_002]
   source     = "./modules/node"
 
   name = "talos-worker-003"
@@ -178,15 +207,22 @@ module "talos_worker_003" {
   cluster  = local.cluster
   role     = "worker"
 
-  machine_secret = talos_machine_secrets.wiecloud_machine_secret
-  talos_version  = local.talos_version
-  iso            = local.omen_pve_000_metal_amd64_iso
-  image          = local.image
+  machine_secret     = talos_machine_secrets.wiecloud_machine_secret
+  talos_version      = local.talos_version
+  kubernetes_version = local.kubernetes_version
+  iso                = local.omen_pve_000_metal_amd64_iso
+  image              = local.image
+
+  healthchecker_image = var.healthchecker_image
 
   spec = {
     cpu_cores = 16
-    disk_size = 1970
     memory    = 16384
+
+    disk = {
+      name = "disk-2tb-000"
+      type = "hdd"
+      size = 1970
+    }
   }
-  disk = "disk-2tb-000"
 }

@@ -13,6 +13,8 @@ spec:
       backoffLimit: 1
       template:
         spec:
+          serviceAccountName: tofudeployer
+          restartPolicy: Never
           containers:
           - name: tofudeployer
             {{- with (((.Values.images | default dict).tofudeployer | default dict).image) }}
@@ -61,6 +63,11 @@ spec:
             - name: TF_VAR_oidc_issuer_url
               value: {{ .Values.auth.oidc.endpoint }}
 
+            - name: TF_VAR_healthchecker_image
+              {{- with (((.Values.images | default dict).healthchecker | default dict).image) }}
+              value: {{ .registry }}/{{ .repository }}:{{ .version }}
+              {{- end }}
+
             resources:
               limits:
                 memory: 256Mi
@@ -77,7 +84,16 @@ spec:
             persistentVolumeClaim:
               claimName: tofudeployer-state
 
-          restartPolicy: Never
+          affinity:
+            nodeAffinity:
+              preferredDuringSchedulingIgnoredDuringExecution:
+              - weight: 100
+                preference:
+                  matchExpressions:
+                  - key: hardware.wieman.cloud/disk-type
+                    operator: In
+                    values:
+                    - ssd
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim

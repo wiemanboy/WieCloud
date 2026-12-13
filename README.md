@@ -16,7 +16,6 @@
 Charts are structured as default Helm charts:
 
 ```txt
-.
 chart
     ├── Chart.yaml
     ├── templates

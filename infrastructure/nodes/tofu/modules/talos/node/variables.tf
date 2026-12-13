@@ -28,12 +28,20 @@ variable "node" {
   type        = string
 }
 
-variable "image" {}
+variable "image" {
+  description = "Image to use for the Talos machine"
+  type        = string
+}
+
 variable "talos_version" {
   description = "Talos version to use"
   type        = string
 }
 
+variable "kubernetes_version" {
+  description = "Kubernetes version to use"
+  type        = string
+}
 
 variable "machine_secret" {
   description = "Talos machine secrets"
@@ -63,9 +71,17 @@ variable "oidc" {
   default  = null
 }
 
-variable "extra_config" {
-  description = "Extra talos configuration passed to the machine"
-  type        = map(any)
-  nullable    = true
-  default     = null
+variable "disk_type" {
+  description = "Type of the disk"
+  type        = string
+  validation {
+    condition     = contains(["ssd", "hdd"], var.disk_type)
+    error_message = "Disk type must be either 'ssd' or 'hdd'."
+  }
+}
+
+variable "drain_on_upgrade" {
+  description = "If the machine should be drained on upgrade"
+  type        = bool
+  default     = true
 }

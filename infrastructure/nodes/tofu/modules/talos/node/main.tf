@@ -1,9 +1,30 @@
+locals {
+  config = concat(
+    [
+      templatefile("${path.module}/patches/node.yaml.tftpl", {
+        image     = var.image
+        name      = var.name
+        region    = var.region
+        zone      = var.zone
+        disk_type = var.disk_type
+      })
+    ],
+    var.role == "controlplane" ? [
+      templatefile("${path.module}/patches/controlplane.yaml.tftpl", {
+        oidc_issuer_url = var.oidc.issuer_url
+      })
+    ] : []
+  )
+}
+
 data "talos_machine_configuration" "machine_config" {
-  cluster_name     = var.cluster
-  machine_type     = var.role
-  cluster_endpoint = "https://${var.endpoint}:6443"
-  machine_secrets  = var.machine_secret.machine_secrets
-  talos_version    = var.talos_version
+  cluster_name       = var.cluster
+  machine_type       = var.role
+  cluster_endpoint   = "https://${var.endpoint}:6443"
+  machine_secrets    = var.machine_secret.machine_secrets
+  talos_version      = var.talos_version
+  kubernetes_version = var.kubernetes_version
+  config_patches     = local.config
 }
 
 data "talos_client_configuration" "client_config" {
@@ -12,94 +33,37 @@ data "talos_client_configuration" "client_config" {
   nodes                = [var.node]
 }
 
-resource "talos_machine_configuration_apply" "config_apply" {
-  client_configuration        = var.machine_secret.client_configuration
-  machine_configuration_input = data.talos_machine_configuration.machine_config.machine_configuration
-  node                        = var.node
-  config_patches = [
-    yamlencode({
-      machine = {
-        install = {
-          image = var.image
-        }
-        network = {
-          hostname = var.name
-        }
-        nodeLabels = {
-          "topology.kubernetes.io/region" = var.region
-          "topology.kubernetes.io/zone"   = var.zone
-        }
-        kubelet = {
-          extraMounts = [
-            {
-              destination = "/var/lib/longhorn"
-              type        = "bind"
-              source      = "/var/lib/longhorn"
-              options     = ["rbind", "rshared", "rw"]
-            }
-          ],
-          extraArgs = {
-            "rotate-server-certificates" = true
-          }
-        }
-        sysctls = {
-          "vm.nr_hugepages" = "1024"
-        }
-        kernel = {
-          modules = [
-            {
-              name = "nvme_tcp"
-            },
-            {
-              name = "vfio_pci"
-            }
-          ]
-        }
-      },
-      cluster = {
-        network = {
-          cni = {
-            name = "none"
-          }
-        }
-        proxy = {
-          disabled = true
-        }
-        extraManifests = [
-          "https://raw.githubusercontent.com/alex1989hu/kubelet-serving-cert-approver/main/deploy/standalone-install.yaml",
-          "https://github.com/kubernetes-sigs/metrics-server/releases/latest/download/components.yaml"
-        ]
-      }
-    }),
-
-    var.role == "controlplane" ? yamlencode({
-      cluster = {
-        apiServer = {
-          extraArgs = {
-            "oidc-issuer-url"     = var.oidc.issuer_url
-            "oidc-client-id"      = "kubeapi"
-            "oidc-username-claim" = "preferred_username"
-            "oidc-groups-claim"   = "groups"
-          }
-        }
-      }
-    }) : null
-    ,
-    yamlencode(var.extra_config),
-  ]
+ephemeral "talos_cluster_kubeconfig" "kubeconfig" {
+  count           = var.drain_on_upgrade ? 1 : 0
+  machine_secrets = var.machine_secret.machine_secrets
+  cluster_name    = var.cluster
+  endpoint        = "https://${var.endpoint}:6443"
 }
 
-resource "talos_machine_bootstrap" "bootstrap" {
+resource "talos_machine" "machine" {
+  node                            = var.node
+  client_configuration            = var.machine_secret.client_configuration
+  machine_configuration           = data.talos_machine_configuration.machine_config.machine_configuration
+  image                           = var.image
+  drain_on_upgrade                = var.drain_on_upgrade
+  kubeconfig_wo                   = var.drain_on_upgrade ? ephemeral.talos_cluster_kubeconfig.kubeconfig[0].kubeconfig_raw : ""
+  ignore_kubernetes_upgrade_drift = true
+
+  lifecycle {
+    ignore_changes = [node]
+  }
+}
+
+resource "talos_cluster" "cluster" {
   count                = var.bootstrap ? 1 : 0
-  depends_on           = [talos_machine_configuration_apply.config_apply]
+  depends_on           = [talos_machine.machine]
   node                 = var.node
   client_configuration = var.machine_secret.client_configuration
+  kubernetes_version   = var.kubernetes_version
 }
 
 resource "talos_cluster_kubeconfig" "kubeconfig" {
-  depends_on = [
-    talos_machine_bootstrap.bootstrap
-  ]
+  depends_on           = [talos_cluster.cluster]
   count                = var.bootstrap ? 1 : 0
   client_configuration = var.machine_secret.client_configuration
   node                 = var.node

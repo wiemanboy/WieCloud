@@ -4,6 +4,7 @@ data "talos_image_factory_extensions_versions" "talos_extensions" {
     names = [
       "siderolabs/iscsi-tools",
       "siderolabs/util-linux-tools",
+      "siderolabs/qemu-guest-agent",
     ]
   }
 }

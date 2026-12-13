@@ -10,8 +10,6 @@ Chart.lock
 *.tgz
 
 # Talos files
-controlplane.yaml
-worker.yaml
 talosconfig
 
 # Tofu files

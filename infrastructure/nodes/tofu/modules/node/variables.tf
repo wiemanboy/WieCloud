@@ -34,18 +34,17 @@ variable "role" {
   }
 }
 
-variable "disk" {
-  description = "Disk that should be used for storage"
-  type        = string
-  default     = "local-lvm"
-}
-
 variable "machine_secret" {
   description = "Talos machine secrets"
 }
 
 variable "talos_version" {
   description = "Talos version to use"
+  type        = string
+}
+
+variable "kubernetes_version" {
+  description = "Kubernetes version to use"
   type        = string
 }
 
@@ -63,13 +62,21 @@ variable "spec" {
   description = "Resources assigned to the vm"
   type = object({
     cpu_cores = number
-    disk_size = number
     memory    = number
+    disk = object({
+      name = string
+      type = string
+      size = number
+    })
   })
   default = {
     cpu_cores = 4
-    disk_size = 100
     memory    = 4096
+    disk = {
+      name = "local-lvm"
+      type = "ssd"
+      size = 100
+    }
   }
 }
 
@@ -88,9 +95,20 @@ variable "oidc" {
   default  = null
 }
 
-variable "extra_config" {
-  description = "Extra talos configuration passed to the machine"
-  type        = map(any)
-  nullable    = true
-  default     = null
+variable "drain_on_upgrade" {
+  description = "If the machine should be drained on upgrade"
+  type        = bool
+  default     = true
+}
+
+variable "workload_health_check" {
+  description = "If the workload health check job should be created"
+  type        = bool
+  default     = true
+}
+
+variable "healthchecker_image" {
+  description = "Image to use for the healthchecker"
+  type        = string
+  default     = ""
 }
