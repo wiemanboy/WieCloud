@@ -1,6 +1,6 @@
-FROM itzg/rcon-cli:1.7.4 AS rcon
+FROM itzg/rcon-cli:1.10.0 AS rcon
 
-FROM alpine:3.23.4 AS alpine
+FROM alpine:3.25.0 AS alpine
 
 COPY --from=rcon /rcon-cli /bin/rcon-cli
 

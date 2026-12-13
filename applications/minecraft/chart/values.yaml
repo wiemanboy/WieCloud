@@ -119,7 +119,7 @@ minecraft:
 
   initContainers:
     - name: download-zip
-      image: curlimages/curl:8.20.0
+      image: curlimages/curl:8.24.0
       env:
         - name: ZIP_URL
           valueFrom:

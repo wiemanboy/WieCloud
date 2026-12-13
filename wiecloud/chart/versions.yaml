@@ -6,7 +6,7 @@ applications:
   harbor:
     version: 1.4.2
   minecraft:
-    version: 1.2.6
+    version: 1.3.0
   nextcloud:
     version: 1.3.3
   renovate:
@@ -63,7 +63,7 @@ images:
     image:
       registry: harbor.wieman.cloud
       repository: products/rconcli
-      version: 1.1.7
+      version: 1.2.0
   tofudeployer:
     image:
       registry: harbor.wieman.cloud
