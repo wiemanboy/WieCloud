@@ -39,7 +39,7 @@ infrastructure:
   kyverno:
     version: 0.2.0
   longhorn:
-    version: 0.4.0
+    version: 0.5.0
   metricsserver:
     version: 0.0.2
   nodes:
