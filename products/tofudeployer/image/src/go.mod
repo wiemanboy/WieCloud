@@ -1,8 +1,8 @@
 module wieman.cloud/tofudeployer
 
-go 1.27.4
+go 1.27.5
 
-require github.com/go-git/go-git/v6 v6.0.0-beta.1
+require github.com/go-git/go-git/v6 v6.0.0-beta.2
 
 require (
 	github.com/Microsoft/go-winio v0.6.4 // indirect
@@ -12,7 +12,7 @@ require (
 	github.com/go-git/gcfg/v2 v2.0.3 // indirect
 	github.com/go-git/go-billy/v6 v6.0.0-beta.1 // indirect
 	github.com/kevinburke/ssh_config v1.6.0 // indirect
-	github.com/pjbgf/sha1cd v0.7.0 // indirect
+	github.com/pjbgf/sha1cd v0.8.0 // indirect
 	github.com/sergi/go-diff v1.4.5 // indirect
 	golang.org/x/crypto v0.59.0 // indirect
 	golang.org/x/net v0.63.0 // indirect

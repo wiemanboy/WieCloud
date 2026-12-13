@@ -1,4 +1,4 @@
-FROM golang:1.27.4 AS builder
+FROM golang:1.27.5 AS builder
 WORKDIR /app
 
 COPY Image.yaml ./
@@ -10,7 +10,7 @@ COPY ./build.sh ./
 COPY ./src ./src
 RUN ./build.sh
 
-FROM ghcr.io/opentofu/opentofu:1.13.9-minimal AS tofu
+FROM ghcr.io/opentofu/opentofu:1.13.11-minimal AS tofu
 
 FROM alpine
 
