@@ -7,6 +7,12 @@ longhorn:
         cpu: 50m
         memory: 384Mi
 
+  persistence:
+    defaultClassReplicaCount: 3
+    defaultDiskSelector:
+      enable: true
+      selector: "ssd,hdd"
+
 routes:
   deploy: false
 

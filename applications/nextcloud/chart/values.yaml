@@ -110,10 +110,10 @@ nextcloud:
 
   resources:
     limits:
-      memory: 1Gi
+      memory: 8Gi
     requests:
-      cpu: 250m
-      memory: 512Mi
+      cpu: 500m
+      memory: 2Gi
 
 network:
   hostname: example.com

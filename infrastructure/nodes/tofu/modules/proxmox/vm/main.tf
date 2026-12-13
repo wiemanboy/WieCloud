@@ -35,6 +35,8 @@ resource "proxmox_vm_qemu" "vm" {
     bridge = "vmbr0"
   }
 
+  agent = 1
+
   automatic_reboot = false
 
   startup_shutdown {

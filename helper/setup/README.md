@@ -27,7 +27,7 @@
     restores:
         - name: example-restore
           enabled: true
-          fromBackup: local # Specify the backup source
+          fromBackup: ovh # Specify the backup source
           snapshot: "00000000" # 8 characters long
           claim:
               name: example-pvc

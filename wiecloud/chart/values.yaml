@@ -31,30 +31,6 @@ auth:
     endpoint: https://keycloak.wieman.cloud/realms/wiecloud
 
 backups:
-  - name: local
-    s3:
-      endpoint: https://k8up.s3.wieman.cloud
-      secret:
-        name: local-backup-s3-credentials
-        accessKey: accessKey
-        secretKey: secretKey
-        storeRef:
-          kind: ClusterSecretStore
-          name: local-backup-s3-credentials-store
-    repo:
-      secret:
-        name: wiecloud/backup/local/password
-        password: password
-        storeRef:
-          kind: ClusterSecretStore
-          name: ovh
-    schedule:
-      backup: "0 12 * * *"
-      check: "30 12 * * *"
-      prune: "0 13 * * *"
-    retention:
-      keepLast: 5
-      keepDaily: 14
   - name: ovh
     s3:
       endpoint: https://s3.gra.io.cloud.ovh.net
@@ -73,9 +49,9 @@ backups:
           kind: ClusterSecretStore
           name: ovh
     schedule:
-      backup: "0 12 * * *"
-      check: "30 12 * * *"
-      prune: "0 13 * * *"
+      backup: "0 */2 * * *"
+      check: "0 */1 * * *"
+      prune: "0 */4 * * *"
     retention:
       keepLast: 5
       keepDaily: 14
@@ -90,37 +66,37 @@ applications:
     restores:
       - name: jellyfin-restore
         enabled: false
-        fromBackup: local
+        fromBackup: ovh
         snapshot: ""
         claim:
           name: config-jellyfin-0
       - name: prowlarr-restore
         enabled: false
-        fromBackup: local
+        fromBackup: ovh
         snapshot: ""
         claim:
           name: config-prowlarr-0
       - name: radarr-restore
         enabled: false
-        fromBackup: local
+        fromBackup: ovh
         snapshot: ""
         claim:
           name: config-radarr-0
       - name: sabnzbd-restore
         enabled: false
-        fromBackup: local
+        fromBackup: ovh
         snapshot: ""
         claim:
           name: config-sabnzbd-0
       - name: seerr-restore
         enabled: false
-        fromBackup: local
+        fromBackup: ovh
         snapshot: ""
         claim:
           name: config-seerr-0
       - name: sonarr-restore
         enabled: false
-        fromBackup: local
+        fromBackup: ovh
         snapshot: ""
         claim:
           name: config-sonarr-0
@@ -132,7 +108,7 @@ applications:
     restores:
       - name: forgejo-restore
         enabled: false
-        fromBackup: local
+        fromBackup: ovh
         snapshot: ""
         claim:
           name: gitea-shared-storage
@@ -147,7 +123,7 @@ applications:
     restores:
       - name: minecraft-restore
         enabled: false
-        fromBackup: local
+        fromBackup: ovh
         snapshot: ""
         claim:
           name: minecraft-datadir
@@ -180,7 +156,7 @@ applications:
     restores:
       - name: nextcloud-restore
         enabled: false
-        fromBackup: local
+        fromBackup: ovh
         snapshot: ""
         claim:
           name: nextcloud-nextcloud
@@ -195,13 +171,13 @@ applications:
     restores:
       - name: server-files-restore
         enabled: false
-        fromBackup: local
+        fromBackup: ovh
         snapshot: ""
         claim:
           name: satisfactory-server-files
       - name: config-restore
         enabled: false
-        fromBackup: local
+        fromBackup: ovh
         snapshot: ""
         claim:
           name: satisfactory-config
@@ -230,7 +206,7 @@ infrastructure:
     restores:
       - name: seaweed-restore
         enabled: false
-        fromBackup: local
+        fromBackup: ovh
         snapshot: ""
         claim:
           name: cnpg-backup-replicator
@@ -287,7 +263,7 @@ infrastructure:
     restores:
       - name: tfstate-restore
         enabled: false
-        fromBackup: local
+        fromBackup: ovh
         snapshot: ""
         claim:
           name: tofudeployer-state
@@ -313,7 +289,7 @@ infrastructure:
     restores:
       - name: tfstate-restore
         enabled: false
-        fromBackup: local
+        fromBackup: ovh
         snapshot: ""
         claim:
           name: tofudeployer-state

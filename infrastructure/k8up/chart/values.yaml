@@ -1,9 +1,3 @@
-seaweedfs:
-  name: backup-s3
-  endpoint: k8up.s3.example.com
-  secret:
-    name: local-backup-s3-config
-
 k8up:
   k8up:
     skipWithoutAnnotation: true
@@ -14,11 +8,3 @@ k8up:
     requests:
       cpu: 3m
       memory: 32Mi
-
-
-network:
-  hostname: example.com
-  gateway:
-    name: example-gateway
-    listener: web-example
-    namespace: example
