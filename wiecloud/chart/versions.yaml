@@ -2,7 +2,7 @@ applications:
   arrstack:
     version: 0.0.0
   forgejo:
-    version: 0.3.0
+    version: 0.4.0
   harbor:
     version: 1.4.2
   minecraft:

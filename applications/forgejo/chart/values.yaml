@@ -182,7 +182,7 @@ images:
     image:
       registry: code.forgejo.org
       repository: forgejo/forgejo
-      version: 15.0.13
+      version: 17.0.3
 
   forgejorunner:
     image:
