@@ -307,7 +307,7 @@ images:
     image:
       registry: docker.io
       repository: alpine
-      version: 3.24.4
+      version: 3.25.0
   kubectl:
     image:
       registry: docker.io
