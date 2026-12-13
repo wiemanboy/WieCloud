@@ -3,6 +3,7 @@ kind: Composition
 metadata:
   name: backup
 spec:
+  unusedRevisionHistoryLimit: 0
   compositeTypeRef:
     apiVersion: wieman.cloud/v1
     kind: Backup

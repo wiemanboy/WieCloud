@@ -1,8 +1,8 @@
 apiVersion: v2
 name: crossplane
 type: application
-version: 0.4.1
+version: 0.5.0
 dependencies:
-- name: crossplane
-  version: 2.4.3
-  repository: https://charts.crossplane.io/stable
+  - name: crossplane
+    version: 2.5.0
+    repository: https://charts.crossplane.io/stable

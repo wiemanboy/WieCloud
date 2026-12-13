@@ -3,6 +3,7 @@ kind: Composition
 metadata:
   name: s3
 spec:
+  unusedRevisionHistoryLimit: 0
   compositeTypeRef:
     apiVersion: wieman.cloud/v1
     kind: S3

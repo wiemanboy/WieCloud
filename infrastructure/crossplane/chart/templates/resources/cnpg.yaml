@@ -3,6 +3,7 @@ kind: Composition
 metadata:
   name: cnpg
 spec:
+  unusedRevisionHistoryLimit: 0
   compositeTypeRef:
     apiVersion: wieman.cloud/v1
     kind: CNPG

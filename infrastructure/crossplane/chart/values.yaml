@@ -4,6 +4,9 @@ crossplane:
       - xpkg.crossplane.io/crossplane-contrib/function-kcl:v0.12.3
       - xpkg.crossplane.io/crossplane-contrib/function-environment-configs:v0.9.0
 
+  args:
+    - --enable-composition-revision-gc
+
   resourcesCrossplane:
     limits:
       cpu: null
