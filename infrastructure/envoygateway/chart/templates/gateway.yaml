@@ -3,7 +3,7 @@ kind: Gateway
 metadata:
   name: {{ .Values.network.gateway.name }}
   annotations:
-    external-dns.alpha.kubernetes.io/target: {{ .Values.network.hostname }}
+    external-dns.kubernetes.io/target: {{ .Values.network.hostname }}
 spec:
   gatewayClassName: default-envoy-gateway
   infrastructure:

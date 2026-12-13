@@ -8,8 +8,8 @@ spec:
     kubernetes:
       envoyService:
         annotations:
-          external-dns.alpha.kubernetes.io/hostname: {{ .Values.network.hostname }}
-          external-dns.alpha.kubernetes.io/target: {{ .Values.network.externalIp }}
+          external-dns.kubernetes.io/hostname: {{ .Values.network.hostname }}
+          external-dns.kubernetes.io/target: {{ .Values.network.externalIp }}
         patch:
           type: StrategicMerge
           value:
