@@ -25,7 +25,7 @@ infrastructure:
   crossplane:
     version: 0.4.1
   dragonflydb:
-    version: 0.1.0
+    version: 0.2.0
   envoygateway:
     version: 0.5.2
   externaldns:
