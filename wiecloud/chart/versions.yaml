@@ -27,7 +27,7 @@ infrastructure:
   dragonflydb:
     version: 0.1.0
   envoygateway:
-    version: 0.5.1
+    version: 0.5.2
   externaldns:
     version: 0.3.0
   externalsecrets:
