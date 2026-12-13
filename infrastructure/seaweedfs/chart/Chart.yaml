@@ -1,8 +1,8 @@
 apiVersion: v2
 name: seaweedfs
 type: application
-version: 0.1.6
+version: 0.2.0
 dependencies:
   - name: seaweedfs-operator
-    version: 0.1.48
+    version: 0.2.2
     repository: https://seaweedfs.github.io/seaweedfs-operator/

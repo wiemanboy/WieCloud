@@ -47,7 +47,7 @@ infrastructure:
   prometheus:
     version: 2.0.0
   seaweedfs:
-    version: 0.1.6
+    version: 0.2.0
 images:
   forgejorunnercontroller:
     image:
