@@ -1,7 +1,7 @@
-cluster:
-  apiServer:
-    extraArgs:
-      oidc-client-id: kubeapi
-      oidc-groups-claim: groups
-      oidc-issuer-url: ${oidc_issuer_url}
-      oidc-username-claim: preferred_username
+apiVersion: v1alpha1
+kind: KubeAPIServerConfig
+  extraArgs:
+    oidc-client-id: kubeapi
+    oidc-groups-claim: groups
+    oidc-issuer-url: ${oidc_issuer_url}
+    oidc-username-claim: preferred_username
