@@ -1,7 +1,7 @@
 apiVersion: wieman.cloud/v1
 kind: Backup
 metadata:
-  name: harbor-backups
+  name: arrstack-backups
 spec:
   {{- with .Values.backup }}
   enabled: {{ .enabled }}
