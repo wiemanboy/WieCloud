@@ -16,6 +16,18 @@ spec:
       labels:
         app: sabnzbd
     spec:
+      initContainers:
+      - name: configure
+        {{- with (((.Values.images | default dict).kubectl | default dict).image) }}
+        image: {{ .registry }}/{{ .repository }}:{{ .version }}
+        {{- end }}
+        command:
+          - /bin/sh
+          - -c
+          - |
+            set -eu
+            cp /cm/sabnzbd.ini /config/sabnzbd.ini
+
       containers:
       - name: sabnzbd
         {{ with .Values.images.sabnzbd.image -}}
@@ -43,13 +55,19 @@ spec:
         volumeMounts:
           - mountPath: /media
             name: media
-          - mountPath: /config
-            name: config
+          # - mountPath: /config
+          #   name: config
+          - name: cm
+            mountPath: /cm
+            readOnly: true
 
       volumes:
         - name: media
           persistentVolumeClaim:
             claimName: media
+        - name: cm
+          configMap:
+            name: sabnzbd-config
 
   volumeClaimTemplates:
   - metadata:

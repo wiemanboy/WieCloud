@@ -1,0 +1,64 @@
+kind: ConfigMap
+apiVersion: v1
+metadata:
+  name: sabnzbd-config
+data:
+  sabnzbd.ini: |
+    [misc]
+    host_whitelist = sabnzbd.wieman.cloud,
+    [servers]
+    [[news.eweka.nl]]
+    name = news.eweka.nl
+    displayname = news.eweka.nl
+    host = news.eweka.nl
+    port = 563
+    timeout = 60
+    username = <eweka_username>
+    password = <eweka_password>
+    connections = 16
+    ssl = 1
+    ssl_verify = 3
+    ssl_ciphers = ""
+    enable = 1
+    required = 0
+    optional = 0
+    pipelining_requests = 2
+    retention = 0
+    expire_date = ""
+    quota = ""
+    usage_at_start = 0
+    priority = 0
+    notes = ""
+    [categories]
+    [[*]]
+    name = *
+    order = 0
+    pp = 3
+    script = None
+    dir = ""
+    newzbin = ""
+    priority = 0
+    [[prowlarr]]
+    name = prowlarr
+    order = 5
+    pp = ""
+    script = Default
+    dir = ""
+    newzbin = ""
+    priority = -100
+    [[tv]]
+    name = tv
+    order = 6
+    pp = ""
+    script = Default
+    dir = ""
+    newzbin = ""
+    priority = -100
+    [[movies]]
+    name = movies
+    order = 7
+    pp = ""
+    script = Default
+    dir = ""
+    newzbin = ""
+    priority = -100
