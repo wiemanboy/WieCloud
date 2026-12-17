@@ -1,0 +1,54 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: ddns
+spec:
+  successfulJobsHistoryLimit: 1
+  concurrencyPolicy: Forbid
+  schedule: "0/3 * * * *"
+  jobTemplate:
+    metadata:
+      name: ddns
+    spec:
+      template:
+        spec:
+          restartPolicy: OnFailure
+          serviceAccountName: ddns
+          containers:
+          - name: ddns
+            {{- with (((.Values.images | default dict).ddns | default dict).image) }}
+            image: {{ .registry }}/{{ .repository }}:{{ .version }}
+            {{- end }}
+
+            command:
+            - /bin/sh
+            - -ec
+            - |
+              echo "Running DDNS update with source $DDNS_SOURCE"
+              external_ip=$(curl -s $DDNS_SOURCE)
+              echo "External IP: $external_ip"
+              echo "Updating DNS endpoint with IP: $external_ip"
+              kubectl apply -n {{ $.Release.Namespace }} -f - <<EOF
+              apiVersion: externaldns.k8s.io/v1alpha1
+              kind: DNSEndpoint
+              metadata:
+                name: wiecloud-dns-record
+              spec:
+                endpoints:
+                  - dnsName: {{ .Values.network.hostname }}
+                    recordType: A
+                    targets:
+                      - "$external_ip"
+              EOF
+              echo "DNS record updated successfully"
+
+            env:
+            - name: DDNS_SOURCE
+              value: {{ .Values.ddns.source | quote }}
+
+            resources:
+              limits:
+                memory: 512Mi
+              requests:
+                cpu: 1m
+                memory: 32Mi

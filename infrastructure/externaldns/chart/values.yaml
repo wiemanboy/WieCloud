@@ -1,5 +1,15 @@
 external-dns:
+  fullnameOverride: externaldns
+
   policy: sync
+  sources:
+    - crd
+    - service
+    - gateway-grpcroute
+    - gateway-httproute
+    - gateway-tcproute
+    - gateway-tlsroute
+    - gateway-udproute
 
   provider:
     name: cloudflare
@@ -10,6 +20,9 @@ external-dns:
         secretKeyRef:
           name: cloudflare-api-token
           key: token
+
+ddns:
+  source: "http://ifconfig.me"
 
   sources:
     - service
@@ -26,3 +39,6 @@ external-dns:
     requests:
       cpu: 1m
       memory: 64Mi
+
+network:
+  hostname: "example.com"

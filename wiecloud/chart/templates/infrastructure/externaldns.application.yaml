@@ -10,7 +10,11 @@ spec:
     chart: externaldns
     repoURL: {{ $.Values.infrastructure.repository }}
     targetRevision: {{ .version }}
-    
+    helm:
+      valuesObject:
+        network: {{ toYaml $.Values.network | nindent 10 }}
+        images: {{ toYaml $.Values.images | nindent 10 }}
+
   destination:
     namespace: external-dns
     server: https://kubernetes.default.svc

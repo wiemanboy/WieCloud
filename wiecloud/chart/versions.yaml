@@ -27,9 +27,9 @@ infrastructure:
   dragonflydb:
     version: 0.2.0
   envoygateway:
-    version: 0.5.2
+    version: 0.5.3
   externaldns:
-    version: 0.3.0
+    version: 0.4.0
   externalsecrets:
     version: 0.2.0
   k8up:
@@ -49,6 +49,11 @@ infrastructure:
   seaweedfs:
     version: 0.2.0
 images:
+  ddns:
+    image:
+      registry: harbor.wieman.cloud
+      repository: products/ddns
+      version: 0.0.0
   forgejorunnercontroller:
     image:
       registry: harbor.wieman.cloud

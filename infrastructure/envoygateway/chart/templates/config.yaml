@@ -7,9 +7,6 @@ spec:
     type: Kubernetes
     kubernetes:
       envoyService:
-        annotations:
-          external-dns.kubernetes.io/hostname: {{ .Values.network.hostname }}
-          external-dns.kubernetes.io/target: {{ .Values.network.externalIp }}
         patch:
           type: StrategicMerge
           value:
