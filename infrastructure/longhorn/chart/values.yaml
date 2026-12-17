@@ -10,8 +10,7 @@ longhorn:
   persistence:
     defaultClassReplicaCount: 3
     defaultDiskSelector:
-      enable: true
-      selector: "ssd,hdd"
+      enable: false
 
 routes:
   deploy: false
